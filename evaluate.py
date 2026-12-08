@@ -654,16 +654,23 @@ def format_case_markdown(
         ]
     )
     for item in items_info["matched"]:
-        qty_f = item["fields"]["qty"]
-        price_f = item["fields"]["price"]
-        tot_f = item["fields"]["total"]
         lines.append(
             f"- `{item['truth_name']}` → `{item['pred_name']}` "
-            f"(name `{format_pct(item['name_char_sim']).strip()}`, wrong={item['name_edit_dist']}, "
-            f"qty `{qty_f['pred']}/{qty_f['truth']}`, "
-            f"price `{price_f['pred']}/{price_f['truth']}`, "
-            f"total `{tot_f['pred']}/{tot_f['truth']}`)"
+            f"(wrong={item['name_edit_dist']}, char={format_pct(item['name_char_sim']).strip()})"
         )
+        for nf in ITEM_NUMERIC_FIELDS:
+            nf_data = item["fields"][nf]
+            char_pct = format_pct(nf_data["char_sim"]).strip()
+            rel_pct = format_pct(nf_data["rel_sim"]).strip()
+            if numeric_mode == "char":
+                metrics = f"wrong={nf_data['edit_dist']}, char={char_pct}"
+            elif numeric_mode == "relative":
+                metrics = f"wrong={nf_data['edit_dist']}, rel={rel_pct}"
+            else:
+                metrics = f"wrong={nf_data['edit_dist']}, char={char_pct}, rel={rel_pct}"
+            lines.append(
+                f"  - `{nf}`: `{nf_data['truth']}` → `{nf_data['pred']}` ({metrics})"
+            )
     if items_info["missed"]:
         lines.append(f"- **Missed items:** {', '.join(f'`{m}`' for m in items_info['missed'])}")
     if items_info["extra"]:

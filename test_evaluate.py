@@ -95,6 +95,7 @@ class EvaluateTests(unittest.TestCase):
             self.assertTrue(overall_file.exists())
             md_text = md_file.read_text(encoding="utf-8")
             self.assertIn("Toko Roti Ceri", md_text)
+            self.assertIn("  - `qty`: `1` → `1` (wrong=0, char=100.0%, rel=100.0%)", md_text)
             self.assertIn("```diff", md_text)
             self.assertIn("Truth: Toko Roti Ceri", md_text)
             self.assertIn("Pred:  Ceri", md_text)
