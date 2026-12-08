@@ -1,0 +1,71 @@
+{
+  "merchant_name": "Sinar Kosmetik Pengging",
+  "date": "18-09-2024",
+  "items": [
+    {
+      "name": "Kapas Selection Lapis tipis 175 Pcs",
+      "qty": 1,
+      "price": 15063,
+      "total": 15063
+    },
+    {
+      "name": "Nivea Serum Night 180ml",
+      "qty": 1,
+      "price": 43000,
+      "total": 43000
+    },
+    {
+      "name": "Nivea Serum Care & Protect 180ml",
+      "qty": 1,
+      "price": 39000,
+      "total": 39000
+    },
+    {
+      "name": "Facetology Triple Care Sunscreen 40 ml",
+      "qty": 1,
+      "price": 79900,
+      "total": 71910
+    },
+    {
+      "name": "Fair & Lovely Multi Vitamin FF 100 gr",
+      "qty": 1,
+      "price": 30000,
+      "total": 30000
+    },
+    {
+      "name": "The Originote Hyalucera Moisurizer 50gr",
+      "qty": 1,
+      "price": 42000,
+      "total": 42000
+    },
+    {
+      "name": "Ellips Hair Vit Jojoba Oil Pink",
+      "qty": 2,
+      "price": 13708,
+      "total": 27416
+    },
+    {
+      "name": "Viva Face Tonic Green Tea 100 ml",
+      "qty": 1,
+      "price": 8000,
+      "total": 8000
+    },
+    {
+      "name": "Viva Milk Cleanser Gt 100 ml",
+      "qty": 1,
+      "price": 9000,
+      "total": 9000
+    },
+    {
+      "name": "Wardah Acnederm Acne Care Serum 15 ml",
+      "qty": 1,
+      "price": 71500,
+      "total": 60775
+    }
+  ],
+  "subtotal": 346164,
+  "tax": 5000,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 346164
+}

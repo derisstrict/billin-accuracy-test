@@ -1,0 +1,17 @@
+{
+  "merchant_name": "",
+  "date": "",
+  "items": [
+    {
+      "name": "",
+      "qty": 1,
+      "price": 0,
+      "total": 0
+    }
+  ],
+  "subtotal": 0,
+  "tax": 0,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 0
+}
