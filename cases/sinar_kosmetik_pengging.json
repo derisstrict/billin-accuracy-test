@@ -1,5 +1,5 @@
 {
-  "merchant_name": "Sinar Kosmetik Pengging",
+  "merchant_name": "SINAR KOSMETIK PENGGING",
   "date": "18-09-2024",
   "items": [
     {
@@ -33,7 +33,7 @@
       "total": 30000
     },
     {
-      "name": "The Originote Hyalucera Moisurizer 50gr",
+      "name": "The Originote Hyalucera Moisturizer 50gr",
       "qty": 1,
       "price": 42000,
       "total": 42000
@@ -64,7 +64,7 @@
     }
   ],
   "subtotal": 346164,
-  "tax": 5000,
+  "tax": 0,
   "service_charge": 0,
   "discounts": 0,
   "grand_total": 346164

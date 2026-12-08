@@ -1,0 +1,41 @@
+{
+  "merchant_name": "DEPINISI KOPI",
+  "date": "2026-11-22",
+  "items": [
+    {
+      "name": "CAPCAY SEAFOD",
+      "qty": 1,
+      "price": 40000,
+      "total": 40000
+    },
+    {
+      "name": "TIPAT CANTOK",
+      "qty": 1,
+      "price": 15000,
+      "total": 15000
+    },
+    {
+      "name": "TIRAMISU CAKE",
+      "qty": 1,
+      "price": 38000,
+      "total": 38000
+    },
+    {
+      "name": "ES BUAH",
+      "qty": 1,
+      "price": 20000,
+      "total": 20000
+    },
+    {
+      "name": "ES TELER",
+      "qty": 1,
+      "price": 20000,
+      "total": 20000
+    }
+  ],
+  "subtotal": 133000,
+  "tax": 4400,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 137400
+}

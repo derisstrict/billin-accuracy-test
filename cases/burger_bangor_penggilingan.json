@@ -1,0 +1,23 @@
+{
+  "merchant_name": "Burger Bangor",
+  "date": "29 Jun 2026",
+  "items": [
+    {
+      "name": "Creamy Garlic Cheese",
+      "qty": 1,
+      "price": 22727,
+      "total": 22727
+    },
+    {
+      "name": "BBQ Smoked Beef",
+      "qty": 1,
+      "price": 27272,
+      "total": 27272
+    }
+  ],
+  "subtotal": 50000,
+  "tax": 5000,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 55000
+}

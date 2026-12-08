@@ -1,0 +1,23 @@
+{
+  "merchant_name": "Conato Bakery",
+  "date": "2026-11-26",
+  "items": [
+    {
+      "name": "BUTTEROLL PISANG",
+      "qty": 1,
+      "price": 25000,
+      "total": 25000
+    },
+    {
+      "name": "ABON AYAM MANIS",
+      "qty": 1,
+      "price": 15000,
+      "total": 15000
+    }
+  ],
+  "subtotal": 40000,
+  "tax": 0,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 40000
+}

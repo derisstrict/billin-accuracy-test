@@ -1,0 +1,89 @@
+{
+  "merchant_name": "Nyeduh Kopi",
+  "date": "2026-11-04",
+  "items": [
+    {
+      "name": "Cireng dine in",
+      "qty": 1,
+      "price": 26000,
+      "total": 26000
+    },
+    {
+      "name": "Fresh Coconut",
+      "qty": 1,
+      "price": 13000,
+      "total": 13000
+    },
+    {
+      "name": "Cendol Pandan",
+      "qty": 1,
+      "price": 16000,
+      "total": 16000
+    },
+    {
+      "name": "Matcha Botol",
+      "qty": 1,
+      "price": 18000,
+      "total": 18000
+    },
+    {
+      "name": "Bluberry Cheese",
+      "qty": 1,
+      "price": 18000,
+      "total": 18000
+    },
+    {
+      "name": "Pie Buah",
+      "qty": 1,
+      "price": 3000,
+      "total": 3000
+    },
+    {
+      "name": "Lemper Ayam",
+      "qty": 1,
+      "price": 4000,
+      "total": 4000
+    },
+    {
+      "name": "Risol Keju Mayo",
+      "qty": 2,
+      "price": 4000,
+      "total": 8000
+    },
+    {
+      "name": "Klepon",
+      "qty": 2,
+      "price": 8000,
+      "total": 16000
+    },
+    {
+      "name": "Risol Ayam Mentai",
+      "qty": 1,
+      "price": 4000,
+      "total": 4000
+    },
+    {
+      "name": "Jajan 4000",
+      "qty": 1,
+      "price": 4000,
+      "total": 4000
+    },
+    {
+      "name": "Dadar Hijau",
+      "qty": 2,
+      "price": 2000,
+      "total": 4000
+    },
+    {
+      "name": "Dadar Coklat",
+      "qty": 1,
+      "price": 3000,
+      "total": 3000
+    }
+  ],
+  "subtotal": 137000,
+  "tax": 0,
+  "service_charge": 13700,
+  "discounts": 0,
+  "grand_total": 151000
+}

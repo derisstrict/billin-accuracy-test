@@ -1,0 +1,35 @@
+{
+  "merchant_name": "CHINGU CAFE YOGYAKARTA",
+  "date": "30/10/2022",
+  "items": [
+    {
+      "name": "Chicken Bulgogi Rice",
+      "qty": 1,
+      "price": 24900,
+      "total": 24900
+    },
+    {
+      "name": "K Bowl Beef",
+      "qty": 1,
+      "price": 27900,
+      "total": 27900
+    },
+    {
+      "name": "Midnight B2uty",
+      "qty": 1,
+      "price": 15900,
+      "total": 15900
+    },
+    {
+      "name": "Shawols Oxygen",
+      "qty": 1,
+      "price": 15900,
+      "total": 15900
+    }
+  ],
+  "subtotal": 84600,
+  "tax": 8460,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 93060
+}

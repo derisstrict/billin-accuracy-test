@@ -1,0 +1,47 @@
+{
+  "merchant_name": "BABI GULING PANDE EGI",
+  "date": "2026-12-02",
+  "items": [
+    {
+      "name": "babi guling biasa",
+      "qty": 3,
+      "price": 26000,
+      "total": 78000
+    },
+    {
+      "name": "kuah",
+      "qty": 2,
+      "price": 6000,
+      "total": 12000
+    },
+    {
+      "name": "porsi jumbo",
+      "qty": 1,
+      "price": 38000,
+      "total": 38000
+    },
+    {
+      "name": "es jeruk kelapa",
+      "qty": 3,
+      "price": 15000,
+      "total": 45000
+    },
+    {
+      "name": "es teler durian",
+      "qty": 1,
+      "price": 24000,
+      "total": 24000
+    },
+    {
+      "name": "kelapa utuh biasa",
+      "qty": 1,
+      "price": 25000,
+      "total": 25000
+    }
+  ],
+  "subtotal": 222000,
+  "tax": 22200,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 244200
+}

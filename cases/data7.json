@@ -1,0 +1,29 @@
+{
+  "merchant_name": "Conato Bakery",
+  "date": "2026-10-29",
+  "items": [
+    {
+      "name": "Bolen p",
+      "qty": 2,
+      "price": 65000,
+      "total": 130000
+    },
+    {
+      "name": "Tas 5k",
+      "qty": 1,
+      "price": 5000,
+      "total": 5000
+    },
+    {
+      "name": "Lemper kedai",
+      "qty": 1,
+      "price": 9000,
+      "total": 9000
+    }
+  ],
+  "subtotal": 144000,
+  "tax": 0,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 144000
+}
