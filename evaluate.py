@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import base64
 import copy
+import difflib
 import json
 import mimetypes
 import re
@@ -337,6 +338,9 @@ def evaluate_receipt(
             "truth_count": len(truth_items),
             "pred_count": len(pred_items),
             "matched": item_details,
+            "matched_indices": matched,
+            "missed_indices": missed,
+            "extra_indices": extra,
             "missed": [truth_items[i].get("name", "") for i in missed],
             "extra": [pred_items[i].get("name", "") for i in extra],
             "char_score": items_char_score,
@@ -351,7 +355,171 @@ def format_pct(score: float) -> str:
     return f"{score * 100:5.1f}%"
 
 
-def format_case_report(name: str, result: dict[str, Any], numeric_mode: str) -> str:
+def _normalize_item_for_diff(item: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "name": str(item.get("name", "")).strip(),
+        "qty": normalize_num(item.get("qty", 0)),
+        "price": int(round(normalize_num(item.get("price", 0)))),
+        "total": int(round(normalize_num(item.get("total", 0)))),
+    }
+
+
+def build_aligned_json_pair(
+    truth: dict[str, Any], pred: dict[str, Any], result: dict[str, Any]
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Builds normalized, item-aligned truth/pred dicts for clean unified diffs."""
+    aligned_truth: dict[str, Any] = {}
+    aligned_pred: dict[str, Any] = {}
+
+    for field in TOP_TEXT_FIELDS:
+        aligned_truth[field] = str(truth.get(field, "")).strip()
+        aligned_pred[field] = str(pred.get(field, "")).strip()
+
+    truth_items = truth.get("items") if isinstance(truth.get("items"), list) else []
+    pred_items = pred.get("items") if isinstance(pred.get("items"), list) else []
+
+    aligned_t_items: list[dict[str, Any]] = []
+    aligned_p_items: list[dict[str, Any]] = []
+
+    for ti, pi in result["items"]["matched_indices"]:
+        aligned_t_items.append(_normalize_item_for_diff(truth_items[ti]))
+        aligned_p_items.append(_normalize_item_for_diff(pred_items[pi]))
+    for ti in result["items"]["missed_indices"]:
+        aligned_t_items.append(_normalize_item_for_diff(truth_items[ti]))
+    for pi in result["items"]["extra_indices"]:
+        aligned_p_items.append(_normalize_item_for_diff(pred_items[pi]))
+
+    aligned_truth["items"] = aligned_t_items
+    aligned_pred["items"] = aligned_p_items
+
+    for field in TOP_NUMERIC_FIELDS:
+        aligned_truth[field] = format_num_str(truth.get(field, 0))
+        aligned_pred[field] = format_num_str(pred.get(field, 0))
+
+    return aligned_truth, aligned_pred
+
+
+def build_unified_diff_lines(
+    truth: dict[str, Any], pred: dict[str, Any], result: dict[str, Any]
+) -> list[str]:
+    aligned_truth, aligned_pred = build_aligned_json_pair(truth, pred, result)
+    truth_lines = json.dumps(aligned_truth, indent=2, ensure_ascii=False).splitlines()
+    pred_lines = json.dumps(aligned_pred, indent=2, ensure_ascii=False).splitlines()
+    return list(
+        difflib.unified_diff(
+            truth_lines,
+            pred_lines,
+            fromfile="truth.json",
+            tofile="pred.json",
+            lineterm="",
+            n=3,
+        )
+    )
+
+
+def colorize_diff_line(line: str, use_color: bool) -> str:
+    if not use_color:
+        return line
+    if line.startswith("---") or line.startswith("+++"):
+        return f"\033[1m{line}\033[0m"
+    if line.startswith("@@"):
+        return f"\033[36m{line}\033[0m"
+    if line.startswith("-"):
+        return f"\033[31m{line}\033[0m"
+    if line.startswith("+"):
+        return f"\033[32m{line}\033[0m"
+    return line
+
+
+def _format_diff_chunk(segment: str) -> str:
+    if segment and segment.strip() == "":
+        return repr(segment)
+    return segment
+
+
+def render_inline_diff_chunks(
+    truth_val: str, pred_val: str
+) -> tuple[list[str], list[str]]:
+    """Returns (deleted_chunks, inserted_chunks) for readable Markdown diff blocks."""
+    matcher = difflib.SequenceMatcher(None, truth_val, pred_val)
+    deleted: list[str] = []
+    inserted: list[str] = []
+
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        t_seg = truth_val[i1:i2]
+        p_seg = pred_val[j1:j2]
+        if tag in ("delete", "replace") and t_seg:
+            deleted.append(_format_diff_chunk(t_seg))
+        if tag in ("insert", "replace") and p_seg:
+            inserted.append(_format_diff_chunk(p_seg))
+
+    return deleted, inserted
+
+
+def render_inline_diff_pair(
+    truth_val: str, pred_val: str, *, use_color: bool
+) -> tuple[str, str]:
+    """Renders GitHub-Desktop-style inline char highlights for a mismatched pair."""
+    matcher = difflib.SequenceMatcher(None, truth_val, pred_val)
+    t_parts: list[str] = []
+    p_parts: list[str] = []
+
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        t_seg = truth_val[i1:i2]
+        p_seg = pred_val[j1:j2]
+        if tag == "equal":
+            t_parts.append(t_seg)
+            p_parts.append(p_seg)
+        elif tag == "delete":
+            t_parts.append(
+                f"\033[41;97m{t_seg}\033[0m" if use_color else f"[-{t_seg}-]"
+            )
+        elif tag == "insert":
+            p_parts.append(
+                f"\033[42;30m{p_seg}\033[0m" if use_color else f"[+{p_seg}+]"
+            )
+        elif tag == "replace":
+            t_parts.append(
+                f"\033[41;97m{t_seg}\033[0m" if use_color else f"[-{t_seg}-]"
+            )
+            p_parts.append(
+                f"\033[42;30m{p_seg}\033[0m" if use_color else f"[+{p_seg}+]"
+            )
+
+    return "".join(t_parts), "".join(p_parts)
+
+
+def collect_inline_diffs(result: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """Collects (label, truth_str, pred_str) for all mismatched fields."""
+    mismatches: list[tuple[str, str, str]] = []
+    for fr in result["fields"]:
+        t_str = "" if fr.truth is None else str(fr.truth)
+        p_str = "" if fr.pred is None else str(fr.pred)
+        if t_str != p_str:
+            mismatches.append((fr.name, t_str, p_str))
+
+    for idx, item in enumerate(result["items"]["matched"], start=1):
+        t_name = str(item["truth_name"])
+        p_name = str(item["pred_name"])
+        if t_name != p_name:
+            mismatches.append((f"items[{idx}].name", t_name, p_name))
+        for nf in ITEM_NUMERIC_FIELDS:
+            nf_data = item["fields"][nf]
+            if nf_data["truth"] != nf_data["pred"]:
+                mismatches.append((f"items[{idx}].{nf}", nf_data["truth"], nf_data["pred"]))
+
+    return mismatches
+
+
+def format_case_report(
+    name: str,
+    truth: dict[str, Any],
+    pred: dict[str, Any],
+    result: dict[str, Any],
+    numeric_mode: str,
+    *,
+    use_color: bool = False,
+) -> str:
     lines: list[str] = [f"=== {name} ==="]
     for fr in result["fields"]:
         cs = fr.char_score
@@ -403,6 +571,169 @@ def format_case_report(name: str, result: dict[str, Any], numeric_mode: str) -> 
             f"  OVERALL: char={format_pct(result['overall_char'])} | "
             f"rel={format_pct(result['overall_rel'])}"
         )
+
+    inline_diffs = collect_inline_diffs(result)
+    if inline_diffs:
+        lines.append("  --- Inline Character Diff ---")
+        for label, t_val, p_val in inline_diffs:
+            t_hl, p_hl = render_inline_diff_pair(t_val, p_val, use_color=use_color)
+            lines.append(f"    {label}:")
+            lines.append(f"      - {t_hl}")
+            lines.append(f"      + {p_hl}")
+
+    diff_lines = build_unified_diff_lines(truth, pred, result)
+    if diff_lines:
+        lines.append("  --- Unified Diff ---")
+        for dl in diff_lines:
+            lines.append(f"  {colorize_diff_line(dl, use_color)}")
+
+    return "\n".join(lines)
+
+
+def format_case_markdown(
+    name: str,
+    truth: dict[str, Any],
+    pred: dict[str, Any],
+    result: dict[str, Any],
+    numeric_mode: str,
+) -> str:
+    lines: list[str] = [f"# {name}", ""]
+    if numeric_mode == "char":
+        lines.append(f"**Overall Accuracy (char):** {format_pct(result['overall_char']).strip()}")
+    elif numeric_mode == "relative":
+        lines.append(f"**Overall Accuracy (relative):** {format_pct(result['overall_rel']).strip()}")
+    else:
+        lines.append(
+            f"**Overall Accuracy:** char `{format_pct(result['overall_char']).strip()}` | "
+            f"rel `{format_pct(result['overall_rel']).strip()}`"
+        )
+
+    lines.extend(["", "## Field Scores", ""])
+    if numeric_mode == "both":
+        lines.append("| Field | Char | Wrong Chars | Relative | Truth | Pred |")
+        lines.append("| --- | ---: | ---: | ---: | --- | --- |")
+    elif numeric_mode == "relative":
+        lines.append("| Field | Score | Wrong Chars | Truth | Pred |")
+        lines.append("| --- | ---: | ---: | --- | --- |")
+    else:
+        lines.append("| Field | Char | Wrong Chars | Truth | Pred |")
+        lines.append("| --- | ---: | ---: | --- | --- |")
+
+    for fr in result["fields"]:
+        cs = fr.char_score
+        t_cell = f"`{fr.truth}`"
+        p_cell = f"`{fr.pred}`"
+        if numeric_mode == "both":
+            rel_cell = format_pct(fr.relative_score).strip() if fr.relative_score is not None else "-"
+            lines.append(
+                f"| {fr.name} | {format_pct(cs.similarity).strip()} | {cs.edit_distance} | "
+                f"{rel_cell} | {t_cell} | {p_cell} |"
+            )
+        elif numeric_mode == "relative":
+            score = fr.relative_score if fr.relative_score is not None else cs.similarity
+            lines.append(
+                f"| {fr.name} | {format_pct(score).strip()} | {cs.edit_distance} | {t_cell} | {p_cell} |"
+            )
+        else:
+            lines.append(
+                f"| {fr.name} | {format_pct(cs.similarity).strip()} | {cs.edit_distance} | {t_cell} | {p_cell} |"
+            )
+
+    items_info = result["items"]
+    lines.extend(
+        [
+            "",
+            f"## Items ({items_info['pred_count']}/{items_info['truth_count']})",
+            "",
+            f"- **Items char score:** `{format_pct(items_info['char_score']).strip()}`"
+            + (
+                f" | **rel score:** `{format_pct(items_info['rel_score']).strip()}`"
+                if numeric_mode in ("relative", "both")
+                else ""
+            ),
+        ]
+    )
+    for item in items_info["matched"]:
+        qty_f = item["fields"]["qty"]
+        price_f = item["fields"]["price"]
+        tot_f = item["fields"]["total"]
+        lines.append(
+            f"- `{item['truth_name']}` → `{item['pred_name']}` "
+            f"(name `{format_pct(item['name_char_sim']).strip()}`, wrong={item['name_edit_dist']}, "
+            f"qty `{qty_f['pred']}/{qty_f['truth']}`, "
+            f"price `{price_f['pred']}/{price_f['truth']}`, "
+            f"total `{tot_f['pred']}/{tot_f['truth']}`)"
+        )
+    if items_info["missed"]:
+        lines.append(f"- **Missed items:** {', '.join(f'`{m}`' for m in items_info['missed'])}")
+    if items_info["extra"]:
+        lines.append(f"- **Extra items:** {', '.join(f'`{e}`' for e in items_info['extra'])}")
+
+    inline_diffs = collect_inline_diffs(result)
+    lines.extend(["", "## Diff", ""])
+    if inline_diffs:
+        lines.append("### Inline Character Diff")
+        lines.append("")
+        lines.append("```diff")
+        for label, t_val, p_val in inline_diffs:
+            deleted, inserted = render_inline_diff_chunks(t_val, p_val)
+            lines.append(f"# {label}")
+            lines.append(f"Truth: {t_val}")
+            lines.append(f"Pred:  {p_val}")
+            for chunk in deleted:
+                lines.append(f"-{chunk}")
+            for chunk in inserted:
+                lines.append(f"+{chunk}")
+        lines.append("```")
+        lines.append("")
+
+    diff_lines = build_unified_diff_lines(truth, pred, result)
+    lines.append("### Unified Diff (Aligned JSON)")
+    lines.append("")
+    if diff_lines:
+        lines.append("```diff")
+        lines.extend(diff_lines)
+        lines.append("```")
+    else:
+        lines.append("_No differences — exact match._")
+
+    return "\n".join(lines)
+
+
+def format_summary_markdown(
+    case_results: list[tuple[str, dict[str, Any]]],
+    total_cases: int,
+    numeric_mode: str,
+) -> str:
+    avg_char = sum(r["overall_char"] for _, r in case_results) / len(case_results)
+    avg_rel = sum(r["overall_rel"] for _, r in case_results) / len(case_results)
+    lines: list[str] = [
+        "# Accuracy Summary",
+        "",
+        f"- **Cases evaluated:** {len(case_results)}/{total_cases}",
+    ]
+    if numeric_mode == "char":
+        lines.append(f"- **Mean accuracy (char):** {format_pct(avg_char).strip()}")
+    elif numeric_mode == "relative":
+        lines.append(f"- **Mean accuracy (relative):** {format_pct(avg_rel).strip()}")
+    else:
+        lines.append(
+            f"- **Mean accuracy:** char `{format_pct(avg_char).strip()}` | "
+            f"rel `{format_pct(avg_rel).strip()}`"
+        )
+
+    lines.extend(["", "| Case | Char | Relative | Report |" if numeric_mode == "both" else "| Case | Accuracy | Report |"])
+    lines.append("| --- | ---: | ---: | --- |" if numeric_mode == "both" else "| --- | ---: | --- |")
+    for stem, res in case_results:
+        if numeric_mode == "both":
+            lines.append(
+                f"| {stem} | {format_pct(res['overall_char']).strip()} | "
+                f"{format_pct(res['overall_rel']).strip()} | [{stem}.md]({stem}.md) |"
+            )
+        elif numeric_mode == "relative":
+            lines.append(f"| {stem} | {format_pct(res['overall_rel']).strip()} | [{stem}.md]({stem}.md) |")
+        else:
+            lines.append(f"| {stem} | {format_pct(res['overall_char']).strip()} | [{stem}.md]({stem}.md) |")
     return "\n".join(lines)
 
 
@@ -499,12 +830,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--results-dir",
         type=Path,
         default=script_dir / "results",
-        help="Directory to save per-case <name>.txt and overall.txt (default: accuracy_test/results).",
+        help="Directory to save per-case <name>.md and overall.md (default: accuracy_test/results).",
     )
     parser.add_argument(
         "--no-save-results",
         action="store_true",
-        help="Do not write .txt result files.",
+        help="Do not write .md result files.",
+    )
+    parser.add_argument(
+        "--color",
+        choices=("auto", "always", "never"),
+        default="auto",
+        help="ANSI colors for CLI diff output: auto (default), always, or never.",
     )
     parser.add_argument(
         "--save-predictions",
@@ -554,6 +891,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.no_save_results:
         args.results_dir.mkdir(parents=True, exist_ok=True)
 
+    use_color = args.color == "always" or (args.color == "auto" and sys.stdout.isatty())
     case_results: list[tuple[str, dict[str, Any]]] = []
     for stem, img_path, truth_path in cases:
         truth = json.loads(truth_path.read_text(encoding="utf-8"))
@@ -572,7 +910,9 @@ def main(argv: list[str] | None = None) -> int:
             err_text = f"=== {stem} ===\n  ERROR: {exc}\n"
             print(f"\n{err_text}", file=sys.stderr, end="")
             if not args.no_save_results:
-                (args.results_dir / f"{stem}.txt").write_text(err_text, encoding="utf-8")
+                (args.results_dir / f"{stem}.md").write_text(
+                    f"# {stem}\n\n**ERROR:** `{exc}`\n", encoding="utf-8"
+                )
             continue
 
         res = evaluate_receipt(
@@ -582,10 +922,13 @@ def main(argv: list[str] | None = None) -> int:
             case_sensitive=args.case_sensitive,
         )
         case_results.append((stem, res))
-        report_text = format_case_report(stem, res, args.numeric_mode)
+        report_text = format_case_report(
+            stem, truth, pred, res, args.numeric_mode, use_color=use_color
+        )
         print(f"\n{report_text}")
         if not args.no_save_results:
-            (args.results_dir / f"{stem}.txt").write_text(report_text + "\n", encoding="utf-8")
+            md_text = format_case_markdown(stem, truth, pred, res, args.numeric_mode)
+            (args.results_dir / f"{stem}.md").write_text(md_text + "\n", encoding="utf-8")
 
     if not case_results:
         return 1
@@ -593,7 +936,8 @@ def main(argv: list[str] | None = None) -> int:
     summary_text = format_summary_report(case_results, len(cases), args.numeric_mode)
     print(f"\n{summary_text}")
     if not args.no_save_results:
-        (args.results_dir / "overall.txt").write_text(summary_text + "\n", encoding="utf-8")
+        summary_md = format_summary_markdown(case_results, len(cases), args.numeric_mode)
+        (args.results_dir / "overall.md").write_text(summary_md + "\n", encoding="utf-8")
     return 0
 
 

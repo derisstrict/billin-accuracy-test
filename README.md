@@ -20,10 +20,10 @@ pip install -r requirements.txt
 
 ```bash
 # Default: character-level scoring on text & numbers
-# Saves per-case results to results/<name>.txt and overall summary to results/overall.txt
+# Saves per-case results to results/<name>.md and overall summary to results/overall.md
 .venv/bin/python evaluate.py
 
-# Disable saving .txt result files
+# Disable saving .md result files
 .venv/bin/python evaluate.py --no-save-results
 
 # Compare character-level vs. relative numeric scoring side-by-side

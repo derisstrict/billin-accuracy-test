@@ -68,9 +68,11 @@ class EvaluateTests(unittest.TestCase):
                 (Path(__file__).resolve().parent / "template.json").read_text(encoding="utf-8")
             )
             sample["merchant_name"] = "Toko Roti Ceri"
+            pred_sample = dict(sample)
+            pred_sample["merchant_name"] = "Ceri"
             (cases / "r1.jpg").write_bytes(b"fake")
             (cases / "r1.json").write_text(json.dumps(sample), encoding="utf-8")
-            (preds / "r1.json").write_text(json.dumps(sample), encoding="utf-8")
+            (preds / "r1.json").write_text(json.dumps(pred_sample), encoding="utf-8")
 
             exit_code = main(
                 [
@@ -82,13 +84,22 @@ class EvaluateTests(unittest.TestCase):
                     str(results_dir),
                     "--numeric-mode",
                     "both",
+                    "--color",
+                    "never",
                 ]
             )
             self.assertEqual(exit_code, 0)
-            self.assertTrue((results_dir / "r1.txt").exists())
-            self.assertTrue((results_dir / "overall.txt").exists())
-            self.assertIn("Toko Roti Ceri", (results_dir / "r1.txt").read_text(encoding="utf-8"))
-            self.assertIn("Mean accuracy", (results_dir / "overall.txt").read_text(encoding="utf-8"))
+            md_file = results_dir / "r1.md"
+            overall_file = results_dir / "overall.md"
+            self.assertTrue(md_file.exists())
+            self.assertTrue(overall_file.exists())
+            md_text = md_file.read_text(encoding="utf-8")
+            self.assertIn("Toko Roti Ceri", md_text)
+            self.assertIn("```diff", md_text)
+            self.assertIn("Truth: Toko Roti Ceri", md_text)
+            self.assertIn("Pred:  Ceri", md_text)
+            self.assertIn("-Toko Roti ", md_text)
+            self.assertIn("Mean accuracy", overall_file.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
