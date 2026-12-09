@@ -1,0 +1,29 @@
+{
+  "merchant_name": "MIXUE",
+  "date": "2026-11-20",
+  "items": [
+    {
+      "name": "Chocolate Cookies Sundae(U)",
+      "qty": 1,
+      "price": 16000,
+      "total": 16000
+    },
+    {
+      "name": "Boba Sundae(U)",
+      "qty": 1,
+      "price": 16000,
+      "total": 16000
+    },
+    {
+      "name": "Matcha Booyah Cookies Sundae(U)",
+      "qty": 1,
+      "price": 18000,
+      "total": 18000
+    }
+  ],
+  "subtotal": 50000,
+  "tax": 4546,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 50000
+}

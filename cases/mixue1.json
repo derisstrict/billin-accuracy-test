@@ -1,0 +1,29 @@
+{
+  "merchant_name": "MIXUE",
+  "date": "2023-03-22",
+  "items": [
+    {
+      "name": "Boba Sundae",
+      "qty": 1,
+      "price": 16000,
+      "total": 16000
+    },
+    {
+      "name": "Chocolate Oreo Smoothies(Grande)",
+      "qty": 1,
+      "price": 16000,
+      "total": 16000
+    },
+    {
+      "name": "Kiwi Fruit Tea(Tall)",
+      "qty": 1,
+      "price": 15000,
+      "total": 15000
+    }
+  ],
+  "subtotal": 47000,
+  "tax": 0,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 47000
+}

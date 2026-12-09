@@ -1,0 +1,47 @@
+{
+  "merchant_name": "ICHIBAN SUSHI",
+  "date": "Aug 19, 2024",
+  "items": [
+    {
+      "name": "Beef Teriyaki Ramen",
+      "qty": 1,
+      "price": 42000,
+      "total": 42000
+    },
+    {
+      "name": "Sapporo Garlic Sesame Rame (DITA",
+      "qty": 1,
+      "price": 39000,
+      "total": 39000
+    },
+    {
+      "name": "Katsu Roll",
+      "qty": 1,
+      "price": 35000,
+      "total": 35000
+    },
+    {
+      "name": "Salmon sakura",
+      "qty": 1,
+      "price": 35000,
+      "total": 35000
+    },
+    {
+      "name": "Spicy Creamy Namazu Roll",
+      "qty": 1,
+      "price": 35000,
+      "total": 35000
+    },
+    {
+      "name": "Black Current 1L",
+      "qty": 1,
+      "price": 37000,
+      "total": 37000
+    }
+  ],
+  "subtotal": 223000,
+  "tax": 23415,
+  "service_charge": 11150,
+  "discounts": 0,
+  "grand_total": 257565
+}

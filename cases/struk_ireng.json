@@ -1,0 +1,23 @@
+{
+  "merchant_name": "Warung Babi Guling Depot Betty",
+  "date": "15-Nov-2026",
+  "items": [
+    {
+      "name": "PAKET CAMPUR",
+      "qty": 2,
+      "price": 30000,
+      "total": 60000
+    },
+    {
+      "name": "ES JERUK",
+      "qty": 2,
+      "price": 8000,
+      "total": 16000
+    }
+  ],
+  "subtotal": 76000,
+  "tax": 0,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 76000
+}

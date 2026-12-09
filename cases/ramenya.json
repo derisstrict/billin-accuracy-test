@@ -1,0 +1,53 @@
+{
+  "merchant_name": "RAMENYA!",
+  "date": "01-10-2026",
+  "items": [
+    {
+      "name": "Ocha",
+      "qty": 4,
+      "price": 12800,
+      "total": 51200
+    },
+    {
+      "name": "Milo",
+      "qty": 1,
+      "price": 17800,
+      "total": 17800
+    },
+    {
+      "name": "Chicken Hot Don",
+      "qty": 1,
+      "price": 42000,
+      "total": 42000
+    },
+    {
+      "name": "Karaage DRYRAMEN Spicy",
+      "qty": 1,
+      "price": 42000,
+      "total": 42000
+    },
+    {
+      "name": "Chicken Miso Ramen",
+      "qty": 1,
+      "price": 48000,
+      "total": 48000
+    },
+    {
+      "name": "Chicken Miso Ramen Spicy",
+      "qty": 1,
+      "price": 52000,
+      "total": 52000
+    },
+    {
+      "name": "Chicken HOT Ramen",
+      "qty": 1,
+      "price": 55000,
+      "total": 55000
+    }
+  ],
+  "subtotal": 308000,
+  "tax": 32956,
+  "service_charge": 21560,
+  "discounts": 0,
+  "grand_total": 362500
+}

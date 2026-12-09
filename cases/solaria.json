@@ -1,0 +1,101 @@
+{
+  "merchant_name": "Solaria",
+  "date": "06 July 2025",
+  "items": [
+    {
+      "name": "Nasi + Ayam Katsu Teriyaki Saos",
+      "qty": 2,
+      "price": 39091,
+      "total": 78182
+    },
+    {
+      "name": "Mie Ayam Pangsit Rebus Bakso",
+      "qty": 1,
+      "price": 39091,
+      "total": 39091
+    },
+    {
+      "name": "Nasi Fu Yung Hai",
+      "qty": 1,
+      "price": 42728,
+      "total": 42728
+    },
+    {
+      "name": "Nasi Goreng Special",
+      "qty": 1,
+      "price": 37273,
+      "total": 37273
+    },
+    {
+      "name": "Spring Roll",
+      "qty": 1,
+      "price": 19091,
+      "total": 19091
+    },
+    {
+      "name": "Es Lemon Tea",
+      "qty": 1,
+      "price": 15455,
+      "total": 15455
+    },
+    {
+      "name": "Es Teh Manis",
+      "qty": 6,
+      "price": 9091,
+      "total": 54546
+    },
+    {
+      "name": "Teh Manis Panas",
+      "qty": 2,
+      "price": 8182,
+      "total": 16364
+    },
+    {
+      "name": "Chicken Cordon Bleu + French Fries Dan Salad",
+      "qty": 1,
+      "price": 48182,
+      "total": 48182
+    },
+    {
+      "name": "Mie Ayam Solaria Special ( Pedas )",
+      "qty": 1,
+      "price": 26364,
+      "total": 26364
+    },
+    {
+      "name": "Nasi Goreng",
+      "qty": 1,
+      "price": 31819,
+      "total": 31819
+    },
+    {
+      "name": "Lychee Tea",
+      "qty": 1,
+      "price": 14546,
+      "total": 14546
+    },
+    {
+      "name": "Mie + Ayam Katsu Teriyaki Saos",
+      "qty": 1,
+      "price": 39091,
+      "total": 39091
+    },
+    {
+      "name": "Mie Ayam",
+      "qty": 1,
+      "price": 26364,
+      "total": 26364
+    },
+    {
+      "name": "French Fries",
+      "qty": 1,
+      "price": 19091,
+      "total": 19091
+    }
+  ],
+  "subtotal": 508187,
+  "tax": 50819,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 559000
+}

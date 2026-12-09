@@ -1,0 +1,23 @@
+{
+  "merchant_name": "TOKO ROTI Ceri",
+  "date": "04 Sep 2026",
+  "items": [
+    {
+      "name": "SALT BREAD BUTTER",
+      "qty": 1,
+      "price": 10000,
+      "total": 10000
+    },
+    {
+      "name": "SALT BREAD GARLIC",
+      "qty": 1,
+      "price": 10000,
+      "total": 10000
+    }
+  ],
+  "subtotal": 20000,
+  "tax": 0,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 20000
+}

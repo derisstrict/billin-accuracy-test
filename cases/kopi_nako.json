@@ -1,0 +1,47 @@
+{
+  "merchant_name": "KOPI NAKO",
+  "date": "Jun 18, 2023",
+  "items": [
+    {
+      "name": "Iced Matcha Latte",
+      "qty": 1,
+      "price": 29000,
+      "total": 29000
+    },
+    {
+      "name": "Kahlua Kopi",
+      "qty": 1,
+      "price": 27000,
+      "total": 27000
+    },
+    {
+      "name": "Rosberi",
+      "qty": 1,
+      "price": 29000,
+      "total": 29000
+    },
+    {
+      "name": "Manggo Lassie",
+      "qty": 1,
+      "price": 29000,
+      "total": 29000
+    },
+    {
+      "name": "by Cup 12oz",
+      "qty": 4,
+      "price": 0,
+      "total": 0
+    },
+    {
+      "name": "Kentang Karaage",
+      "qty": 1,
+      "price": 40000,
+      "total": 40000
+    }
+  ],
+  "subtotal": 154000,
+  "tax": 15400,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 169400
+}

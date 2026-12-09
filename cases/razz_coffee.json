@@ -1,0 +1,41 @@
+{
+  "merchant_name": "Razz coffee nongki",
+  "date": "27/03/25",
+  "items": [
+    {
+      "name": "Kentang goreng",
+      "qty": 1,
+      "price": 12000,
+      "total": 12000
+    },
+    {
+      "name": "Nugget",
+      "qty": 1,
+      "price": 12000,
+      "total": 12000
+    },
+    {
+      "name": "RAMADHAN 1 AYAM MENTEGA",
+      "qty": 3,
+      "price": 28000,
+      "total": 84000
+    },
+    {
+      "name": "RAMADHAN 2 NASI BURUNG SAMBAL IJO",
+      "qty": 4,
+      "price": 28000,
+      "total": 112000
+    },
+    {
+      "name": "Sosis",
+      "qty": 1,
+      "price": 12000,
+      "total": 12000
+    }
+  ],
+  "subtotal": 232000,
+  "tax": 0,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 232000
+}

@@ -1,0 +1,35 @@
+{
+  "merchant_name": "CV. SUMBER HIDUP JAYA",
+  "date": "07 Des 2026",
+  "items": [
+    {
+      "name": "HF JER 1 KG",
+      "qty": 1,
+      "price": 53000,
+      "total": 53000
+    },
+    {
+      "name": "SARUNG TANGAN SATAKA PANJANG PCS",
+      "qty": 1,
+      "price": 22000,
+      "total": 22000
+    },
+    {
+      "name": "ROSE TEMPTATION NR 7049 CC",
+      "qty": 18,
+      "price": 2075,
+      "total": 37350
+    },
+    {
+      "name": "SOLVEN CC",
+      "qty": 17,
+      "price": 200,
+      "total": 3400
+    }
+  ],
+  "subtotal": 115750,
+  "tax": 0,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 115800
+}

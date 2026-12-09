@@ -1,0 +1,35 @@
+{
+  "merchant_name": "PT. RAMAYANA LESTARI SENTOSA, TBK",
+  "date": "28/11/2026",
+  "items": [
+    {
+      "name": "BRITANO & RICAR",
+      "qty": 1,
+      "price": 125000,
+      "total": 125000
+    },
+    {
+      "name": "IKAT PINGGANG R",
+      "qty": 1,
+      "price": 110000,
+      "total": 110000
+    },
+    {
+      "name": "DASI POLOS 01 M",
+      "qty": 1,
+      "price": 65000,
+      "total": 65000
+    },
+    {
+      "name": "CD D.BLANCO SER",
+      "qty": 1,
+      "price": 85000,
+      "total": 85000
+    }
+  ],
+  "subtotal": 385000,
+  "tax": 0,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 385000
+}

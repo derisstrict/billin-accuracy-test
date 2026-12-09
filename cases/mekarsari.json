@@ -1,0 +1,41 @@
+{
+  "merchant_name": "TOKO MEKARSARI",
+  "date": "21/12/2024",
+  "items": [
+    {
+      "name": "KUE SULPOT",
+      "qty": 1,
+      "price": 9900,
+      "total": 9900
+    },
+    {
+      "name": "GK P KUKU K/T",
+      "qty": 1,
+      "price": 5000,
+      "total": 5000
+    },
+    {
+      "name": "TS.FANNING CANGKIR 50 GR",
+      "qty": 1,
+      "price": 3600,
+      "total": 3600
+    },
+    {
+      "name": "TONG TJI SUPER 1401 40GR",
+      "qty": 1,
+      "price": 3700,
+      "total": 3700
+    },
+    {
+      "name": "TEH CAP BOTOL HIJAU 40 GR",
+      "qty": 1,
+      "price": 3200,
+      "total": 3200
+    }
+  ],
+  "subtotal": 25400,
+  "tax": 0,
+  "service_charge": 0,
+  "discounts": 0,
+  "grand_total": 25400
+}
