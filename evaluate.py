@@ -795,6 +795,28 @@ def discover_cases(cases_dir: Path) -> list[tuple[str, Path, Path]]:
     return cases
 
 
+def discover_single_case(case_dir: Path) -> list[tuple[str, Path, Path]] | None:
+    """Checks case_dir for a single-case override; returns None if empty."""
+    if not case_dir.exists():
+        return None
+    jsons = sorted(case_dir.glob("*.json"))
+    imgs = sorted(
+        p for p in case_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
+    )
+    if not jsons and not imgs:
+        return None
+
+    matched = discover_cases(case_dir)
+    if matched:
+        return matched
+    if len(jsons) == 1 and len(imgs) == 1:
+        return [(jsons[0].stem, imgs[0], jsons[0])]
+    raise ValueError(
+        f"Single-case folder {case_dir} must contain 1 image and 1 JSON "
+        f"(found {len(imgs)} image(s) and {len(jsons)} JSON(s))."
+    )
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     script_dir = Path(__file__).resolve().parent
     default_prompt = script_dir.parent / "billin" / "assets" / "prompts" / "receipt_extraction.json"
@@ -805,6 +827,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=Path,
         default=script_dir / "cases",
         help="Folder with <name>.<img_ext> and <name>.json pairs (default: accuracy_test/cases).",
+    )
+    parser.add_argument(
+        "--single-case-dir",
+        type=Path,
+        default=script_dir / "case",
+        help="Scratch folder for single-case mode when non-empty (default: accuracy_test/case).",
     )
     parser.add_argument(
         "--base-url",
@@ -873,18 +901,30 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    if not args.cases_dir.exists():
-        print(f"Cases directory not found: {args.cases_dir}", file=sys.stderr)
+    single_case_mode = False
+    try:
+        single_cases = discover_single_case(args.single_case_dir)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
-    cases = discover_cases(args.cases_dir)
-    if not cases:
-        print(
-            f"No image + JSON pairs found in {args.cases_dir}. "
-            "Add e.g. receipt1.jpg and receipt1.json.",
-            file=sys.stderr,
-        )
-        return 1
+    if single_cases is not None:
+        cases = single_cases
+        single_case_mode = True
+        print(f"Single-case mode: using {args.single_case_dir}")
+    else:
+        if not args.cases_dir.exists():
+            print(f"Cases directory not found: {args.cases_dir}", file=sys.stderr)
+            return 1
+
+        cases = discover_cases(args.cases_dir)
+        if not cases:
+            print(
+                f"No image + JSON pairs found in {args.cases_dir}. "
+                "Add e.g. receipt1.jpg and receipt1.json.",
+                file=sys.stderr,
+            )
+            return 1
 
     prompt_template: dict[str, Any] | None = None
     if args.from_predictions is None:
@@ -940,11 +980,12 @@ def main(argv: list[str] | None = None) -> int:
     if not case_results:
         return 1
 
-    summary_text = format_summary_report(case_results, len(cases), args.numeric_mode)
-    print(f"\n{summary_text}")
-    if not args.no_save_results:
-        summary_md = format_summary_markdown(case_results, len(cases), args.numeric_mode)
-        (args.results_dir / "overall.md").write_text(summary_md + "\n", encoding="utf-8")
+    if not single_case_mode:
+        summary_text = format_summary_report(case_results, len(cases), args.numeric_mode)
+        print(f"\n{summary_text}")
+        if not args.no_save_results:
+            summary_md = format_summary_markdown(case_results, len(cases), args.numeric_mode)
+            (args.results_dir / "overall.md").write_text(summary_md + "\n", encoding="utf-8")
     return 0
 
 

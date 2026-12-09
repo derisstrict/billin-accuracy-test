@@ -59,9 +59,11 @@ class EvaluateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             cases = tmp_path / "cases"
+            single_case = tmp_path / "case"
             preds = tmp_path / "preds"
             results_dir = tmp_path / "results"
             cases.mkdir()
+            single_case.mkdir()
             preds.mkdir()
 
             sample = json.loads(
@@ -78,6 +80,8 @@ class EvaluateTests(unittest.TestCase):
                 [
                     "--cases-dir",
                     str(cases),
+                    "--single-case-dir",
+                    str(single_case),
                     "--from-predictions",
                     str(preds),
                     "--results-dir",
@@ -101,6 +105,48 @@ class EvaluateTests(unittest.TestCase):
             self.assertIn("Pred:  Ceri", md_text)
             self.assertIn("-Toko Roti ", md_text)
             self.assertIn("Mean accuracy", overall_file.read_text(encoding="utf-8"))
+
+    def test_single_case_mode_overrides_cases_and_skips_overall(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            cases = tmp_path / "cases"
+            single_case = tmp_path / "case"
+            preds = tmp_path / "preds"
+            results_dir = tmp_path / "results"
+            cases.mkdir()
+            single_case.mkdir()
+            preds.mkdir()
+
+            sample = json.loads(
+                (Path(__file__).resolve().parent / "template.json").read_text(encoding="utf-8")
+            )
+            sample["merchant_name"] = "Toko Roti Ceri"
+            (cases / "other.jpg").write_bytes(b"fake")
+            (cases / "other.json").write_text(json.dumps(sample), encoding="utf-8")
+
+            # Mismatched image/json names in single-case folder should still pair
+            (single_case / "photo.png").write_bytes(b"fake")
+            (single_case / "focus_case.json").write_text(json.dumps(sample), encoding="utf-8")
+            (preds / "focus_case.json").write_text(json.dumps(sample), encoding="utf-8")
+
+            exit_code = main(
+                [
+                    "--cases-dir",
+                    str(cases),
+                    "--single-case-dir",
+                    str(single_case),
+                    "--from-predictions",
+                    str(preds),
+                    "--results-dir",
+                    str(results_dir),
+                    "--color",
+                    "never",
+                ]
+            )
+            self.assertEqual(exit_code, 0)
+            self.assertTrue((results_dir / "focus_case.md").exists())
+            self.assertFalse((results_dir / "other.md").exists())
+            self.assertFalse((results_dir / "overall.md").exists())
 
 
 if __name__ == "__main__":

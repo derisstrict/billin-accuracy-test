@@ -16,6 +16,13 @@ pip install -r requirements.txt
 1. Copy `template.json` to `cases/<name>.json` and fill in the ground-truth values.
 2. Put the matching receipt image at `cases/<name>.jpg` (also supports `.jpeg`, `.png`, `.webp`, `.bmp`).
 
+## Single-Case Mode
+
+To iterate on one receipt without scanning all of `cases/`:
+1. Copy 1 image + 1 JSON file into `case/`.
+2. Run `.venv/bin/python evaluate.py` as usual — it automatically runs only `case/` and skips overwriting `results/overall.md`.
+3. Delete the files from `case/` when done to return to running all of `cases/`.
+
 ## Running
 
 ```bash
