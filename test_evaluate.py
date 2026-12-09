@@ -1,9 +1,20 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
-from evaluate import char_similarity, evaluate_receipt, main, relative_numeric_score
+from evaluate import (
+    build_completions_url,
+    call_vision_model,
+    char_similarity,
+    evaluate_receipt,
+    load_dotenv,
+    main,
+    relative_numeric_score,
+    should_strip_llama_params,
+)
 
 
 class EvaluateTests(unittest.TestCase):
@@ -147,6 +158,75 @@ class EvaluateTests(unittest.TestCase):
             self.assertTrue((results_dir / "focus_case.md").exists())
             self.assertFalse((results_dir / "other.md").exists())
             self.assertFalse((results_dir / "overall.md").exists())
+
+    def test_dotenv_and_external_provider_helpers(self):
+        self.assertEqual(
+            build_completions_url("https://openrouter.ai/api/v1"),
+            "https://openrouter.ai/api/v1/chat/completions",
+        )
+        self.assertEqual(
+            build_completions_url("http://localhost:9931"),
+            "http://localhost:9931/v1/chat/completions",
+        )
+        self.assertTrue(should_strip_llama_params("auto", "https://openrouter.ai/api/v1", "sk-123"))
+        self.assertFalse(should_strip_llama_params("auto", "http://localhost:9931", ""))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            env_path = Path(tmp) / ".env"
+            env_path.write_text(
+                'LLM_BASE_URL=https://openrouter.ai/api/v1\nLLM_API_KEY="sk-test"\n',
+                encoding="utf-8",
+            )
+            with patch.dict(os.environ, {}, clear=True):
+                load_dotenv(env_path)
+                self.assertEqual(os.environ["LLM_BASE_URL"], "https://openrouter.ai/api/v1")
+                self.assertEqual(os.environ["LLM_API_KEY"], "sk-test")
+
+            img_path = Path(tmp) / "r.jpg"
+            img_path.write_bytes(b"img")
+            template = {
+                "messages": [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": "{{receipt_image}}"}}]}],
+                "top_k": 5,
+                "chat_template_kwargs": {"enable_thinking": True},
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "strict": True,
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "items": {
+                                    "type": "array",
+                                    "items": {"type": "object", "properties": {"name": {"type": "string"}}},
+                                }
+                            },
+                        },
+                    },
+                },
+            }
+            mock_resp = MagicMock(ok=True)
+            mock_resp.json.return_value = {
+                "choices": [{"message": {"content": '{"merchant_name": "Test"}'}}]
+            }
+            with patch("evaluate.requests.post", return_value=mock_resp) as mock_post:
+                out = call_vision_model(
+                    img_path,
+                    template,
+                    "https://openrouter.ai/api/v1",
+                    30,
+                    api_key="sk-test",
+                    model="qwen/qwen2.5-vl-7b-instruct",
+                    strip_llama_params=True,
+                )
+            self.assertEqual(out["merchant_name"], "Test")
+            _, kwargs = mock_post.call_args
+            self.assertEqual(kwargs["headers"]["Authorization"], "Bearer sk-test")
+            self.assertEqual(kwargs["json"]["model"], "qwen/qwen2.5-vl-7b-instruct")
+            self.assertNotIn("top_k", kwargs["json"])
+            self.assertNotIn("chat_template_kwargs", kwargs["json"])
+            schema = kwargs["json"]["response_format"]["json_schema"]["schema"]
+            self.assertFalse(schema["additionalProperties"])
+            self.assertFalse(schema["properties"]["items"]["items"]["additionalProperties"])
 
 
 if __name__ == "__main__":

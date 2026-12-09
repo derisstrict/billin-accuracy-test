@@ -43,3 +43,9 @@ To iterate on one receipt without scanning all of `cases/`:
 .venv/bin/python evaluate.py --save-predictions outputs
 .venv/bin/python evaluate.py --from-predictions outputs --numeric-mode both
 ```
+
+## External Models (OpenRouter, etc.) via `.env`
+
+1. Copy `.env.example` to `.env` and set `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL`.
+2. Run `.venv/bin/python evaluate.py` as usual (or override per-run with `--base-url`, `--api-key`, `--model`).
+3. `llama.cpp`-only fields (`top_k`, `chat_template_kwargs`, `thinking_budget_tokens`, `reasoning_budget_message`) are stripped automatically when calling external APIs.

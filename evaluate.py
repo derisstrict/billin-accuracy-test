@@ -9,11 +9,13 @@ import copy
 import difflib
 import json
 import mimetypes
+import os
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import requests
 from rapidfuzz.distance import Levenshtein
@@ -22,6 +24,13 @@ IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 TOP_TEXT_FIELDS = ("merchant_name", "date")
 TOP_NUMERIC_FIELDS = ("subtotal", "tax", "service_charge", "discounts", "grand_total")
 ITEM_NUMERIC_FIELDS = ("qty", "price", "total")
+LLAMA_ONLY_KEYS = (
+    "top_k",
+    "chat_template_kwargs",
+    "thinking_budget_tokens",
+    "reasoning_budget_message",
+)
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "0.0.0.0", "10.0.2.2"}
 
 
 @dataclass
@@ -146,8 +155,69 @@ def decode_model_content(content: str) -> dict[str, Any]:
     return parsed
 
 
+def load_dotenv(env_path: Path) -> None:
+    """Loads KEY=VALUE pairs from a .env file without overriding existing env vars."""
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if key.startswith("export "):
+            key = key[7:].strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+            value = value[1:-1]
+        if key:
+            os.environ.setdefault(key, value)
+
+
+def build_completions_url(base_url: str) -> str:
+    cleaned = base_url.strip().rstrip("/")
+    if cleaned.endswith("/chat/completions"):
+        return cleaned
+    if cleaned.endswith("/v1"):
+        return f"{cleaned}/chat/completions"
+    return f"{cleaned}/v1/chat/completions"
+
+
+def should_strip_llama_params(mode: str, base_url: str, api_key: str) -> bool:
+    normalized = mode.strip().lower()
+    if normalized in ("true", "1", "yes"):
+        return True
+    if normalized in ("false", "0", "no"):
+        return False
+    if api_key.strip():
+        return True
+    host = (urlparse(base_url).hostname or "").lower()
+    return bool(host and host not in LOCAL_HOSTS)
+
+
+def enforce_strict_schema_additional_properties(node: Any) -> None:
+    """Sets additionalProperties=false on every object schema for strict APIs."""
+    if isinstance(node, dict):
+        if node.get("type") == "object" and "additionalProperties" not in node:
+            node["additionalProperties"] = False
+        for value in node.values():
+            enforce_strict_schema_additional_properties(value)
+    elif isinstance(node, list):
+        for item in node:
+            enforce_strict_schema_additional_properties(item)
+
+
 def call_vision_model(
-    image_path: Path, prompt_template: dict[str, Any], base_url: str, timeout: int
+    image_path: Path,
+    prompt_template: dict[str, Any],
+    base_url: str,
+    timeout: int,
+    *,
+    api_key: str = "",
+    model: str = "",
+    strip_llama_params: bool = False,
+    referer: str = "",
+    title: str = "",
 ) -> dict[str, Any]:
     mime_type, _ = mimetypes.guess_type(image_path.name)
     if not mime_type:
@@ -158,10 +228,28 @@ def call_vision_model(
     payload = copy.deepcopy(prompt_template)
     if not replace_image_url(payload, data_url):
         raise ValueError("Placeholder {{receipt_image}} not found in prompt template.")
+    if model:
+        payload["model"] = model
+    if strip_llama_params:
+        for key in LLAMA_ONLY_KEYS:
+            payload.pop(key, None)
+        schema = payload.get("response_format", {}).get("json_schema", {}).get("schema")
+        if schema is not None:
+            enforce_strict_schema_additional_properties(schema)
 
-    url = f"{base_url.rstrip('/')}/v1/chat/completions"
-    resp = requests.post(url, json=payload, timeout=timeout)
-    resp.raise_for_status()
+    headers: dict[str, str] = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    if referer:
+        headers["HTTP-Referer"] = referer
+    if title:
+        headers["X-Title"] = title
+
+    url = build_completions_url(base_url)
+    resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+    if not resp.ok:
+        detail = resp.text.strip()[:500]
+        raise RuntimeError(f"HTTP {resp.status_code} from {url}: {detail}")
     data = resp.json()
 
     choices = data.get("choices") or []
@@ -835,9 +923,31 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Scratch folder for single-case mode when non-empty (default: accuracy_test/case).",
     )
     parser.add_argument(
+        "--env-file",
+        type=Path,
+        default=script_dir / ".env",
+        help="Path to .env config file (default: accuracy_test/.env).",
+    )
+    parser.add_argument(
         "--base-url",
-        default="http://localhost:9931",
-        help="llama.cpp server base URL (default: http://localhost:9931).",
+        default=None,
+        help="API base URL (overrides LLM_BASE_URL, default: http://localhost:9931).",
+    )
+    parser.add_argument(
+        "--api-key",
+        default=None,
+        help="API key for Bearer auth (overrides LLM_API_KEY).",
+    )
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Model ID to send in request payload (overrides LLM_MODEL).",
+    )
+    parser.add_argument(
+        "--strip-llama-params",
+        choices=("auto", "true", "false"),
+        default=None,
+        help="Strip llama.cpp-only fields (top_k, chat_template_kwargs, etc.).",
     )
     parser.add_argument(
         "--prompt-file",
@@ -893,14 +1003,29 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--timeout",
         type=int,
-        default=300,
-        help="HTTP request timeout in seconds (default: 300).",
+        default=None,
+        help="HTTP request timeout in seconds (overrides LLM_TIMEOUT, default: 300).",
     )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    load_dotenv(args.env_file)
+
+    base_url = args.base_url or os.environ.get("LLM_BASE_URL") or "http://localhost:9931"
+    api_key = args.api_key if args.api_key is not None else os.environ.get("LLM_API_KEY", "")
+    model = args.model if args.model is not None else os.environ.get("LLM_MODEL", "")
+    strip_mode = (
+        args.strip_llama_params
+        if args.strip_llama_params is not None
+        else os.environ.get("LLM_STRIP_LLAMA_PARAMS", "auto")
+    )
+    strip_llama = should_strip_llama_params(strip_mode, base_url, api_key)
+    referer = os.environ.get("LLM_REFERER", "")
+    title = os.environ.get("LLM_TITLE", "")
+    timeout = args.timeout if args.timeout is not None else int(os.environ.get("LLM_TIMEOUT", "300"))
+
     single_case_mode = False
     try:
         single_cases = discover_single_case(args.single_case_dir)
@@ -948,7 +1073,17 @@ def main(argv: list[str] | None = None) -> int:
                 pred = json.loads(pred_path.read_text(encoding="utf-8"))
             else:
                 assert prompt_template is not None
-                pred = call_vision_model(img_path, prompt_template, args.base_url, args.timeout)
+                pred = call_vision_model(
+                    img_path,
+                    prompt_template,
+                    base_url,
+                    timeout,
+                    api_key=api_key,
+                    model=model,
+                    strip_llama_params=strip_llama,
+                    referer=referer,
+                    title=title,
+                )
                 if args.save_predictions is not None:
                     (args.save_predictions / f"{stem}.json").write_text(
                         json.dumps(pred, indent=2, ensure_ascii=False), encoding="utf-8"
